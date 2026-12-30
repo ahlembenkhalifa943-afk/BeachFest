@@ -1,0 +1,345 @@
+
+<div class="participants-page">
+
+  <!-- HEADER -->
+  <header class="page-header">
+    <div>
+      <h1>👥 Gestion des Participants</h1>
+      <p>Gérez les participants et les réservations de votre BeachFest</p>
+    </div>
+
+    <button class="add-btn" type="button" (click)="openAddForm()">
+      + Ajouter une réservation
+    </button>
+  </header>
+
+  <!-- STATISTIQUES -->
+  <section class="participants-stats">
+    <div class="stat-card">
+      <div class="stat-icon blue">👥</div>
+      <div>
+        <h3>Total participants</h3>
+        <p>{{ totalParticipants }}</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon green">✓</div>
+      <div>
+        <h3>Confirmées</h3>
+        <p>{{ confirmedReservations }}</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon orange">⏳</div>
+      <div>
+        <h3>En attente</h3>
+        <p>{{ pendingReservations }}</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon purple">💰</div>
+      <div>
+        <h3>Revenu confirmé</h3>
+        <p>{{ totalRevenue }} DT</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FORMULAIRE AJOUT -->
+  @if (showAddForm) {
+    <section class="reservation-form">
+      <h2>➕ Ajouter une réservation</h2>
+
+      <form (ngSubmit)="addParticipant()">
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label>Nom complet</label>
+            <input type="text" name="fullName"
+              [(ngModel)]="newParticipant.fullName"
+              placeholder="Ex: Ahmed Ben Ali" required>
+          </div>
+
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" name="email"
+              [(ngModel)]="newParticipant.email"
+              placeholder="exemple@email.com" required>
+          </div>
+
+          <div class="form-group">
+            <label>Téléphone</label>
+            <input type="tel" name="phone"
+              [(ngModel)]="newParticipant.phone"
+              placeholder="Ex: 20123456" required>
+          </div>
+
+          <div class="form-group">
+            <label>Type de réservation</label>
+            <select name="reservationType"
+              [(ngModel)]="newParticipant.reservationType" required>
+              <option value="">Choisir un type</option>
+              @for (type of reservationTypes; track type) {
+                <option [value]="type">{{ type }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Film ou activité</label>
+            <input type="text" name="reservationName"
+              [(ngModel)]="newParticipant.reservationName"
+              placeholder="Nom du film ou de l'activité" required>
+          </div>
+
+          <div class="form-group">
+            <label>Date de réservation</label>
+            <input type="date" name="reservationDate"
+              [(ngModel)]="newParticipant.reservationDate" required>
+          </div>
+
+          <div class="form-group">
+            <label>Nombre de places</label>
+            <input type="number" name="places"
+              [(ngModel)]="newParticipant.places"
+              min="1" required>
+          </div>
+
+          <div class="form-group">
+            <label>Prix total (DT)</label>
+            <input type="number" name="totalPrice"
+              [(ngModel)]="newParticipant.totalPrice"
+              min="0" step="0.5" required>
+          </div>
+
+          <div class="form-group">
+            <label>Statut</label>
+            <select name="status"
+              [(ngModel)]="newParticipant.status" required>
+              <option value="Confirmée">Confirmée</option>
+              <option value="En attente">En attente</option>
+              <option value="Annulée">Annulée</option>
+            </select>
+          </div>
+
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="cancel-btn" (click)="cancelAdd()">
+            Annuler
+          </button>
+
+          <button type="submit" class="add-btn">
+            Enregistrer la réservation
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <!-- FORMULAIRE MODIFICATION -->
+  @if (showEditForm) {
+    <section class="reservation-form">
+      <h2>✏️ Modifier la réservation</h2>
+
+      <form (ngSubmit)="updateParticipant()">
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label>Nom complet</label>
+            <input type="text" name="editFullName"
+              [(ngModel)]="editParticipant.fullName" required>
+          </div>
+
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" name="editEmail"
+              [(ngModel)]="editParticipant.email" required>
+          </div>
+
+          <div class="form-group">
+            <label>Téléphone</label>
+            <input type="tel" name="editPhone"
+              [(ngModel)]="editParticipant.phone" required>
+          </div>
+
+          <div class="form-group">
+            <label>Type de réservation</label>
+            <select name="editReservationType"
+              [(ngModel)]="editParticipant.reservationType" required>
+              @for (type of reservationTypes; track type) {
+                <option [value]="type">{{ type }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Film ou activité</label>
+            <input type="text" name="editReservationName"
+              [(ngModel)]="editParticipant.reservationName" required>
+          </div>
+
+          <div class="form-group">
+            <label>Date de réservation</label>
+            <input type="date" name="editReservationDate"
+              [(ngModel)]="editParticipant.reservationDate" required>
+          </div>
+
+          <div class="form-group">
+            <label>Nombre de places</label>
+            <input type="number" name="editPlaces"
+              [(ngModel)]="editParticipant.places" min="1" required>
+          </div>
+
+          <div class="form-group">
+            <label>Prix total (DT)</label>
+            <input type="number" name="editTotalPrice"
+              [(ngModel)]="editParticipant.totalPrice"
+              min="0" step="0.5" required>
+          </div>
+
+          <div class="form-group">
+            <label>Statut</label>
+            <select name="editStatus"
+              [(ngModel)]="editParticipant.status" required>
+              <option value="Confirmée">Confirmée</option>
+              <option value="En attente">En attente</option>
+              <option value="Annulée">Annulée</option>
+            </select>
+          </div>
+
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="cancel-btn" (click)="cancelEdit()">
+            Annuler
+          </button>
+
+          <button type="submit" class="add-btn">
+            Enregistrer les modifications
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <!-- FILTRES -->
+  <section class="filters-section">
+    <h2>Filtres des réservations</h2>
+
+    <div class="filter-buttons">
+      @for (status of statuses; track status) {
+        <button
+          type="button"
+          class="filter-btn"
+          [class.active]="selectedStatus === status"
+          (click)="selectStatus(status)">
+          {{ status }}
+        </button>
+      }
+    </div>
+  </section>
+
+  <!-- TABLEAU -->
+  <section class="reservations-section">
+    <div class="reservations-header">
+      <h2>Liste des réservations</h2>
+
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Rechercher un participant..."
+        [(ngModel)]="searchTerm">
+    </div>
+
+    <div class="table-container">
+      <table class="reservations-table">
+
+        <thead>
+          <tr>
+            <th>Participant</th>
+            <th>Contact</th>
+            <th>Réservation</th>
+            <th>Date</th>
+            <th>Places</th>
+            <th>Prix total</th>
+            <th>Statut</th>
+            
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (participant of filteredParticipants; track participant.id) {
+            <tr>
+
+              <td>
+                <div class="participant-name">
+                  <div class="avatar">
+                    {{ participant.fullName.charAt(0).toUpperCase() }}
+                  </div>
+                  <strong>{{ participant.fullName }}</strong>
+                </div>
+              </td>
+
+              <td>
+                <div class="contact-info">
+                  <strong>{{ participant.email }}</strong>
+                  <small>{{ participant.phone }}</small>
+                </div>
+              </td>
+
+              <td>
+                <div class="reservation-info">
+                  <strong>{{ participant.reservationName }}</strong>
+                  <small>{{ participant.reservationType }}</small>
+
+                  @if (participant.source === 'site') {
+                    <small class="public-source">
+                      🌐 Inscription du site
+                    </small>
+                  }
+                </div>
+              </td>
+
+              <td>{{ participant.reservationDate }}</td>
+
+              <td>{{ participant.places }}</td>
+
+              <td>
+                <strong class="price">
+                  {{ participant.totalPrice }} DT
+                </strong>
+              </td>
+
+              <td>
+                <span
+                  class="status-badge"
+                  [class.confirmed]="participant.status === 'Confirmée' || participant.status === 'Confirmé'"
+                  [class.pending]="participant.status === 'En attente'"
+                  [class.cancelled]="participant.status === 'Annulée'">
+                  {{ participant.status }}
+                </span>
+              </td>
+
+            
+
+             
+
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="8" class="empty-message">
+                Aucune réservation trouvée.
+              </td>
+            </tr>
+          }
+        </tbody>
+
+      </table>
+    </div>
+  </section>
+
+</div>

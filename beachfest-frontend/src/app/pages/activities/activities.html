@@ -1,0 +1,403 @@
+
+<div class="activities-page">
+
+  <!-- HEADER -->
+  <header class="page-header">
+    <div>
+      <h1>🏖️ Gestion des Activités</h1>
+      <p>Organisez et gérez les activités de votre BeachFest</p>
+    </div>
+
+    <button class="add-btn" type="button" (click)="openAddForm()">
+      + Ajouter une activité
+    </button>
+  </header>
+
+  <!-- FORMULAIRE AJOUT -->
+  @if (showAddForm) {
+    <section class="activity-form">
+      <h2>Ajouter une activité</h2>
+
+      <form (ngSubmit)="addActivity()">
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Nom de l'activité</label>
+            <input
+              type="text"
+              name="name"
+              [(ngModel)]="newActivity.name"
+              placeholder="Ex: Beach Volleyball"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Catégorie</label>
+            <select
+              name="category"
+              [(ngModel)]="newActivity.category"
+              required
+            >
+              <option value="">Choisir une catégorie</option>
+              @for (category of categories.slice(1); track category) {
+                <option [value]="category">{{ category }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Date</label>
+            <input
+              type="date"
+              name="date"
+              [(ngModel)]="newActivity.date"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Heure de début</label>
+            <input
+              type="time"
+              name="startTime"
+              [(ngModel)]="newActivity.startTime"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Heure de fin</label>
+            <input
+              type="time"
+              name="endTime"
+              [(ngModel)]="newActivity.endTime"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Prix (DT)</label>
+            <input
+              type="number"
+              name="price"
+              [(ngModel)]="newActivity.price"
+              min="0"
+              step="0.5"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Capacité maximale</label>
+            <input
+              type="number"
+              name="capacity"
+              [(ngModel)]="newActivity.capacity"
+              min="1"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Nombre de participants</label>
+            <input
+              type="number"
+              name="participants"
+              [(ngModel)]="newActivity.participants"
+              min="0"
+              required
+            >
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button
+            type="button"
+            class="cancel-btn"
+            (click)="cancelAdd()"
+          >
+            Annuler
+          </button>
+
+          <button type="submit" class="add-btn">
+            Ajouter
+          </button>
+        </div>
+
+      </form>
+    </section>
+  }
+
+  <!-- FORMULAIRE MODIFICATION -->
+  @if (showEditForm) {
+    <section class="activity-form">
+      <h2>Modifier une activité</h2>
+
+      <form (ngSubmit)="updateActivity()">
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Nom de l'activité</label>
+            <input
+              type="text"
+              name="editName"
+              [(ngModel)]="editActivity.name"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Catégorie</label>
+            <select
+              name="editCategory"
+              [(ngModel)]="editActivity.category"
+              required
+            >
+              @for (category of categories.slice(1); track category) {
+                <option [value]="category">{{ category }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Date</label>
+            <input
+              type="date"
+              name="editDate"
+              [(ngModel)]="editActivity.date"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Heure de début</label>
+            <input
+              type="time"
+              name="editStartTime"
+              [(ngModel)]="editActivity.startTime"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Heure de fin</label>
+            <input
+              type="time"
+              name="editEndTime"
+              [(ngModel)]="editActivity.endTime"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Prix (DT)</label>
+            <input
+              type="number"
+              name="editPrice"
+              [(ngModel)]="editActivity.price"
+              min="0"
+              step="0.5"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Capacité maximale</label>
+            <input
+              type="number"
+              name="editCapacity"
+              [(ngModel)]="editActivity.capacity"
+              min="1"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Nombre de participants</label>
+            <input
+              type="number"
+              name="editParticipants"
+              [(ngModel)]="editActivity.participants"
+              min="0"
+              required
+            >
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button
+            type="button"
+            class="cancel-btn"
+            (click)="cancelEdit()"
+          >
+            Annuler
+          </button>
+
+          <button type="submit" class="add-btn">
+            Enregistrer les modifications
+          </button>
+        </div>
+
+      </form>
+    </section>
+  }
+
+  <!-- STATISTIQUES -->
+  <section class="activities-stats">
+
+    <div class="stat-card">
+      <div class="stat-icon blue">🏖️</div>
+      <div>
+        <h3>Total activités</h3>
+        <p>{{ totalActivities }}</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon green">✓</div>
+      <div>
+        <h3>Places disponibles</h3>
+        <p>{{ availableActivities }}</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon orange">👥</div>
+      <div>
+        <h3>Participants</h3>
+        <p>{{ totalParticipants }}</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon red">!</div>
+      <div>
+        <h3>Activités complètes</h3>
+        <p>{{ fullActivities }}</p>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- CATEGORIES -->
+  <section class="categories-section">
+    <h2>Catégories</h2>
+
+    <div class="category-buttons">
+      @for (category of categories; track category) {
+        <button
+          type="button"
+          class="category-btn"
+          [class.active]="selectedCategory === category"
+          (click)="selectCategory(category)"
+        >
+          {{ category }}
+        </button>
+      }
+    </div>
+  </section>
+
+  <!-- LISTE DES ACTIVITES -->
+  <section class="activities-section">
+
+    <div class="activities-header">
+      <h2>Liste des activités</h2>
+
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Rechercher une activité..."
+        [(ngModel)]="searchTerm"
+      >
+    </div>
+
+    <div class="activities-grid">
+
+      @for (activity of filteredActivities; track activity.id) {
+
+        <article class="activity-card">
+
+          <div class="activity-card-top">
+
+            <div class="activity-icon">
+              @if (activity.category === 'Sports') {
+                🏐
+              } @else if (activity.category === 'Musique') {
+                🎵
+              } @else if (activity.category === 'Jeux') {
+                🎯
+              } @else if (activity.category === 'Nautique') {
+                🚣
+              } @else {
+                🎉
+              }
+            </div>
+
+            <span
+              class="activity-status"
+              [class.full]="activity.status === 'Complet'"
+            >
+              {{ activity.status }}
+            </span>
+
+          </div>
+
+          <h3>{{ activity.name }}</h3>
+
+          <p class="activity-category">
+            {{ activity.category }}
+          </p>
+
+          <div class="activity-info">
+            <p>📅 {{ activity.date }}</p>
+            <p>🕒 {{ activity.startTime }} - {{ activity.endTime }}</p>
+            <p>👥 {{ activity.participants }} / {{ activity.capacity }} participants</p>
+          </div>
+
+          <div class="capacity-bar">
+            <div
+              class="capacity-progress"
+              [style.width.%]="(activity.participants / activity.capacity) * 100"
+              [class.complete]="activity.participants >= activity.capacity"
+            ></div>
+          </div>
+
+          <div class="activity-footer">
+            <strong>{{ activity.price }} DT</strong>
+            <span>#{{ activity.id }}</span>
+          </div>
+
+          <div class="activity-actions">
+
+            <button
+              type="button"
+              class="edit-btn"
+              (click)="startEdit(activity)"
+            >
+              ✏️ Modifier
+            </button>
+
+            <button
+              type="button"
+              class="delete-btn"
+              (click)="deleteActivity(activity.id)"
+            >
+              🗑️ Supprimer
+            </button>
+
+          </div>
+
+        </article>
+
+      } @empty {
+        <p class="empty-message">
+          Aucune activité trouvée.
+        </p>
+      }
+
+    </div>
+  </section>
+
+</div>
+

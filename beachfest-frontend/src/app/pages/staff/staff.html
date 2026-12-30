@@ -1,0 +1,325 @@
+
+<div class="staff-page">
+
+  <header class="page-header">
+    <div>
+      <h1>👨‍💼 Gestion du Staff</h1>
+      <p>Gérez les employés et suivez leur disponibilité</p>
+    </div>
+
+    <button class="add-btn" type="button" (click)="openAddForm()">
+      + Ajouter un employé
+    </button>
+  </header>
+
+  <!-- STATISTIQUES -->
+  <section class="staff-stats">
+
+    <div class="stat-card">
+      <div class="stat-icon blue">👥</div>
+      <div>
+        <h3>Total employés</h3>
+        <p>{{ totalEmployees }}</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon green">✓</div>
+      <div>
+        <h3>Disponibles</h3>
+        <p>{{ availableEmployees }}</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon red">!</div>
+      <div>
+        <h3>Absents</h3>
+        <p>{{ absentEmployees }}</p>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- FORMULAIRE AJOUT -->
+  @if (showAddForm) {
+    <section class="staff-form">
+      <h2>Ajouter un employé</h2>
+
+      <form (ngSubmit)="addEmployee()">
+
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label>Nom complet</label>
+            <input
+              type="text"
+              name="name"
+              [(ngModel)]="newEmployee.name"
+              placeholder="Ex: Ahmed Ben Ali"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Poste</label>
+            <input
+              type="text"
+              name="position"
+              [(ngModel)]="newEmployee.position"
+              placeholder="Ex: Serveur"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Téléphone</label>
+            <input
+              type="tel"
+              name="phone"
+              [(ngModel)]="newEmployee.phone"
+              placeholder="Ex: 20123456"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Salaire mensuel (DT)</label>
+            <input
+              type="number"
+              name="salary"
+              [(ngModel)]="newEmployee.salary"
+              min="1"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Disponibilité</label>
+            <select
+              name="status"
+              [(ngModel)]="newEmployee.status"
+            >
+              <option value="Disponible">Disponible</option>
+              <option value="Absent">Absent</option>
+            </select>
+          </div>
+
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="cancel-btn" (click)="cancelAdd()">
+            Annuler
+          </button>
+          <button type="submit" class="add-btn">
+            Enregistrer
+          </button>
+        </div>
+
+      </form>
+    </section>
+  }
+
+  <!-- FORMULAIRE MODIFICATION -->
+  @if (showEditForm) {
+    <section class="staff-form">
+      <h2>Modifier un employé</h2>
+
+      <form (ngSubmit)="updateEmployee()">
+
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label>Nom complet</label>
+            <input
+              type="text"
+              name="editName"
+              [(ngModel)]="editEmployee.name"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Poste</label>
+            <input
+              type="text"
+              name="editPosition"
+              [(ngModel)]="editEmployee.position"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Téléphone</label>
+            <input
+              type="tel"
+              name="editPhone"
+              [(ngModel)]="editEmployee.phone"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Salaire mensuel (DT)</label>
+            <input
+              type="number"
+              name="editSalary"
+              [(ngModel)]="editEmployee.salary"
+              min="1"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Disponibilité</label>
+            <select
+              name="editStatus"
+              [(ngModel)]="editEmployee.status"
+            >
+              <option value="Disponible">Disponible</option>
+              <option value="Absent">Absent</option>
+            </select>
+          </div>
+
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="cancel-btn" (click)="cancelEdit()">
+            Annuler
+          </button>
+          <button type="submit" class="add-btn">
+            Enregistrer les modifications
+          </button>
+        </div>
+
+      </form>
+    </section>
+  }
+
+  <!-- FILTRES -->
+  <section class="filters-section">
+    <h2>Filtres des employés</h2>
+
+    <div class="filter-buttons">
+      <button
+        type="button"
+        class="filter-btn"
+        [class.active]="selectedStatus === 'Tous'"
+        (click)="selectStatus('Tous')"
+      >
+        Tous
+      </button>
+
+      <button
+        type="button"
+        class="filter-btn"
+        [class.active]="selectedStatus === 'Disponible'"
+        (click)="selectStatus('Disponible')"
+      >
+        Disponibles
+      </button>
+
+      <button
+        type="button"
+        class="filter-btn"
+        [class.active]="selectedStatus === 'Absent'"
+        (click)="selectStatus('Absent')"
+      >
+        Absents
+      </button>
+    </div>
+  </section>
+
+  <!-- LISTE DES EMPLOYÉS -->
+  <section class="employees-section">
+
+    <div class="employees-header">
+      <h2>Liste des employés</h2>
+
+      <input
+        type="text"
+        class="search-input"
+        [(ngModel)]="searchTerm"
+        placeholder="Rechercher un employé..."
+      >
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Employé</th>
+            <th>Poste</th>
+            <th>Téléphone</th>
+            <th>Salaire</th>
+            <th>Disponibilité</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (employee of filteredEmployees; track employee.id) {
+            <tr>
+              <td>
+                <div class="employee-name">
+                  <span class="employee-avatar">
+                    {{ employee.name.charAt(0).toUpperCase() }}
+                  </span>
+                  <strong>{{ employee.name }}</strong>
+                </div>
+              </td>
+
+              <td>{{ employee.position }}</td>
+
+              <td>{{ employee.phone }}</td>
+
+              <td>
+                <strong class="salary">
+                  {{ employee.salary }} DT
+                </strong>
+              </td>
+
+              <td>
+                <span
+                  class="status-badge"
+                  [class.absent]="employee.status === 'Absent'"
+                >
+                  {{ employee.status }}
+                </span>
+              </td>
+
+              <td>
+                <div class="table-actions">
+                  <button
+                    type="button"
+                    class="edit-btn"
+                    (click)="startEdit(employee)"
+                  >
+                    ✏️
+                  </button>
+
+                  <button
+                    type="button"
+                    class="delete-btn"
+                    (click)="deleteEmployee(employee.id)"
+                  >
+                    🗑️
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="empty-message">
+                Aucun employé trouvé.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+  </section>
+
+</div>
+

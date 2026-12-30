@@ -1,0 +1,412 @@
+
+<div class="movie-page">
+
+  <!-- HEADER -->
+  <header class="page-header">
+    <div>
+      <h1>🎬 Movie Night</h1>
+      <p>Organisez les projections et gérez les réservations des films</p>
+    </div>
+
+    <button class="add-btn" type="button" (click)="openAddForm()">
+      + Ajouter un film
+    </button>
+  </header>
+
+  <!-- FORMULAIRE AJOUT -->
+  @if (showAddForm) {
+    <section class="movie-form">
+      <h2>Ajouter un film</h2>
+
+      <form (ngSubmit)="addMovie()">
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label>Titre du film</label>
+            <input
+              type="text"
+              name="title"
+              [(ngModel)]="newMovie.title"
+              placeholder="Nom du film"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Genre</label>
+            <select name="genre" [(ngModel)]="newMovie.genre" required>
+              <option value="">Choisir un genre</option>
+              @for (genre of genres.slice(1); track genre) {
+                <option [value]="genre">{{ genre }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Durée (minutes)</label>
+            <input
+              type="number"
+              name="duration"
+              [(ngModel)]="newMovie.duration"
+              min="1"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Date de projection</label>
+            <input
+              type="date"
+              name="date"
+              [(ngModel)]="newMovie.date"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Heure de projection</label>
+            <input
+              type="time"
+              name="startTime"
+              [(ngModel)]="newMovie.startTime"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Prix du ticket (DT)</label>
+            <input
+              type="number"
+              name="price"
+              [(ngModel)]="newMovie.price"
+              min="0"
+              step="0.5"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Capacité maximale</label>
+            <input
+              type="number"
+              name="capacity"
+              [(ngModel)]="newMovie.capacity"
+              min="1"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Nombre de réservations</label>
+            <input
+              type="number"
+              name="participants"
+              [(ngModel)]="newMovie.participants"
+              min="0"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Affiche du film (chemin image)</label>
+            <input
+              type="text"
+              name="poster"
+              [(ngModel)]="newMovie.poster"
+              placeholder="/movie/nom-image.jpg"
+            >
+          </div>
+
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="cancel-btn" (click)="cancelAdd()">
+            Annuler
+          </button>
+
+          <button type="submit" class="add-btn">
+            Ajouter le film
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <!-- FORMULAIRE MODIFICATION -->
+  @if (showEditForm) {
+    <section class="movie-form">
+      <h2>Modifier un film</h2>
+
+      <form (ngSubmit)="updateMovie()">
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label>Titre du film</label>
+            <input
+              type="text"
+              name="editTitle"
+              [(ngModel)]="editMovie.title"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Genre</label>
+            <select name="editGenre" [(ngModel)]="editMovie.genre" required>
+              @for (genre of genres.slice(1); track genre) {
+                <option [value]="genre">{{ genre }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Durée (minutes)</label>
+            <input
+              type="number"
+              name="editDuration"
+              [(ngModel)]="editMovie.duration"
+              min="1"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Date de projection</label>
+            <input
+              type="date"
+              name="editDate"
+              [(ngModel)]="editMovie.date"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Heure de projection</label>
+            <input
+              type="time"
+              name="editStartTime"
+              [(ngModel)]="editMovie.startTime"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Prix du ticket (DT)</label>
+            <input
+              type="number"
+              name="editPrice"
+              [(ngModel)]="editMovie.price"
+              min="0"
+              step="0.5"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Capacité maximale</label>
+            <input
+              type="number"
+              name="editCapacity"
+              [(ngModel)]="editMovie.capacity"
+              min="1"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Nombre de réservations</label>
+            <input
+              type="number"
+              name="editParticipants"
+              [(ngModel)]="editMovie.participants"
+              min="0"
+              required
+            >
+          </div>
+
+          <div class="form-group">
+            <label>Affiche du film</label>
+            <input
+              type="text"
+              name="editPoster"
+              [(ngModel)]="editMovie.poster"
+              placeholder="/movie/nom-image.jpg"
+            >
+          </div>
+
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="cancel-btn" (click)="cancelEdit()">
+            Annuler
+          </button>
+
+          <button type="submit" class="add-btn">
+            Enregistrer les modifications
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <!-- STATISTIQUES -->
+  <section class="movie-stats">
+
+    <div class="stat-card">
+      <div class="stat-icon blue">🎬</div>
+      <div>
+        <h3>Total films</h3>
+        <p>{{ totalMovies }}</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon green">✓</div>
+      <div>
+        <h3>Films disponibles</h3>
+        <p>{{ availableMovies }}</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon orange">👥</div>
+      <div>
+        <h3>Réservations</h3>
+        <p>{{ totalParticipants }}</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon red">!</div>
+      <div>
+        <h3>Films complets</h3>
+        <p>{{ fullMovies }}</p>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- GENRES -->
+  <section class="genres-section">
+    <h2>Genres des films</h2>
+
+    <div class="genre-buttons">
+      @for (genre of genres; track genre) {
+        <button
+          type="button"
+          class="genre-btn"
+          [class.active]="selectedGenre === genre"
+          (click)="selectGenre(genre)"
+        >
+          {{ genre }}
+        </button>
+      }
+    </div>
+  </section>
+
+  <!-- LISTE DES FILMS -->
+  <section class="movies-section">
+
+    <div class="movies-header">
+      <h2>Programme Movie Night</h2>
+
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Rechercher un film..."
+        [(ngModel)]="searchTerm"
+      >
+    </div>
+
+    <div class="movies-grid">
+
+      @for (movie of filteredMovies; track movie.id) {
+
+        <article class="movie-card">
+
+          <!-- AFFiche DU FILM -->
+          <div class="movie-poster">
+            @if (movie.poster) {
+              <img
+                [src]="movie.poster"
+                [alt]="'Affiche de ' + movie.title"
+              >
+            } @else {
+              <div class="poster-placeholder">
+                <span>🎬</span>
+                <small>MOVIE NIGHT</small>
+              </div>
+            }
+          </div>
+
+          <div class="movie-content">
+
+            <div class="movie-card-top">
+              <span class="movie-genre">{{ movie.genre }}</span>
+
+              <span
+                class="movie-status"
+                [class.full]="movie.status === 'Complet'"
+              >
+                {{ movie.status }}
+              </span>
+            </div>
+
+            <h3>{{ movie.title }}</h3>
+
+            <p class="movie-duration">
+              ⏱️ {{ movie.duration }} minutes
+            </p>
+
+            <div class="movie-info">
+              <p>📅 {{ movie.date }}</p>
+              <p>🕒 {{ movie.startTime }}</p>
+              <p>👥 {{ movie.participants }} / {{ movie.capacity }} réservations</p>
+            </div>
+
+            <div class="capacity-bar">
+              <div
+                class="capacity-progress"
+                [style.width.%]="(movie.participants / movie.capacity) * 100"
+                [class.complete]="movie.participants >= movie.capacity"
+              ></div>
+            </div>
+
+            <div class="movie-footer">
+              <strong>{{ movie.price }} DT</strong>
+              <span>#{{ movie.id }}</span>
+            </div>
+
+            <div class="movie-actions">
+
+              <button
+                type="button"
+                class="edit-btn"
+                (click)="startEdit(movie)"
+              >
+                ✏️ Modifier
+              </button>
+
+              <button
+                type="button"
+                class="delete-btn"
+                (click)="deleteMovie(movie.id)"
+              >
+                🗑️ Supprimer
+              </button>
+
+            </div>
+
+          </div>
+        </article>
+
+      } @empty {
+        <p class="empty-message">
+          Aucun film trouvé.
+        </p>
+      }
+
+    </div>
+  </section>
+
+</div>

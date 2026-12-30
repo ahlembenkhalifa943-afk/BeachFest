@@ -1,0 +1,312 @@
+
+<div class="restaurant-page">
+
+  <!-- HEADER -->
+  <header class="page-header">
+    <div>
+      <h1>Restaurant</h1>
+      <p>Gérez les plats et les spécialités de votre restaurant.</p>
+    </div>
+
+    <button class="add-btn" (click)="openAddForm()">
+      + Ajouter un plat
+    </button>
+  </header>
+
+  <!-- FORMULAIRE AJOUT -->
+  @if (showAddForm) {
+    <section class="add-product-form">
+
+      <div class="form-title">
+        <div>
+          <h2>Ajouter un nouveau plat</h2>
+          <p>Remplissez les informations du nouveau plat.</p>
+        </div>
+
+        <button type="button" class="close-btn" (click)="cancelAdd()">
+          ✕
+        </button>
+      </div>
+
+      <form (ngSubmit)="addFoodItem()">
+
+        <div class="form-group">
+          <label>Nom du plat</label>
+          <input
+            type="text"
+            name="name"
+            [(ngModel)]="newFoodItem.name"
+            placeholder="Ex: Tacos Poulet"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label>Catégorie</label>
+          <select name="category" [(ngModel)]="newFoodItem.category" required>
+            <option value="">Choisir une catégorie</option>
+            @for (category of categories.slice(1); track category) {
+              <option [value]="category">{{ category }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Prix (DT)</label>
+          <input
+            type="number"
+            name="price"
+            [(ngModel)]="newFoodItem.price"
+            placeholder="Ex: 12.000"
+            min="0.001"
+            step="0.001"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label>Disponibilité</label>
+          <select name="available" [(ngModel)]="newFoodItem.available">
+            <option [ngValue]="true">Disponible</option>
+            <option [ngValue]="false">Indisponible</option>
+          </select>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="add-btn">
+            Enregistrer le plat
+          </button>
+
+          <button type="button" class="cancel-btn" (click)="cancelAdd()">
+            Annuler
+          </button>
+        </div>
+
+      </form>
+    </section>
+  }
+
+  <!-- FORMULAIRE MODIFICATION -->
+  @if (showEditForm) {
+    <section class="add-product-form">
+
+      <div class="form-title">
+        <div>
+          <h2>Modifier le plat</h2>
+          <p>Modifiez les informations de ce plat.</p>
+        </div>
+
+        <button type="button" class="close-btn" (click)="cancelEdit()">
+          ✕
+        </button>
+      </div>
+
+      <form (ngSubmit)="updateFoodItem()">
+
+        <div class="form-group">
+          <label>Nom du plat</label>
+          <input
+            type="text"
+            name="editName"
+            [(ngModel)]="editFoodItem.name"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label>Catégorie</label>
+          <select name="editCategory" [(ngModel)]="editFoodItem.category" required>
+            @for (category of categories.slice(1); track category) {
+              <option [value]="category">{{ category }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Prix (DT)</label>
+          <input
+            type="number"
+            name="editPrice"
+            [(ngModel)]="editFoodItem.price"
+            min="0.001"
+            step="0.001"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label>Disponibilité</label>
+          <select name="editAvailable" [(ngModel)]="editFoodItem.available">
+            <option [ngValue]="true">Disponible</option>
+            <option [ngValue]="false">Indisponible</option>
+          </select>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="add-btn">
+            Enregistrer les modifications
+          </button>
+
+          <button type="button" class="cancel-btn" (click)="cancelEdit()">
+            Annuler
+          </button>
+        </div>
+
+      </form>
+    </section>
+  }
+
+  <!-- STATISTIQUES -->
+  <section class="restaurant-summary">
+
+    <div class="summary-card">
+      <div class="summary-icon">🍽️</div>
+      <div>
+        <p>Total des plats</p>
+        <h2>{{ totalMenuItems }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon">✅</div>
+      <div>
+        <p>Plats disponibles</p>
+        <h2>{{ availableItems }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon">⚠️</div>
+      <div>
+        <p>Plats indisponibles</p>
+        <h2>{{ unavailableItems }}</h2>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- CATEGORIES -->
+  <section class="categories-section">
+
+    <div class="section-heading">
+      <h2>Catégories du restaurant</h2>
+      <p>Choisissez une catégorie pour consulter ses plats.</p>
+    </div>
+
+    <div class="category-buttons">
+
+      @for (category of categories; track category) {
+        <button
+          class="category-btn"
+          [class.active]="selectedCategory === category"
+          (click)="selectCategory(category)">
+
+          @switch (category) {
+            @case ('Tous') { 🍽️ }
+            @case ('Poulet') { 🍗 }
+            @case ('Viande') { 🥩 }
+            @case ('Tacos') { 🌮 }
+            @case ('Sandwichs') { 🥪 }
+            @case ('Pizzas') { 🍕 }
+            @case ('Pâtes') { 🍝 }
+            @case ('Plats') { 🍲 }
+            @case ('Salades') { 🥗 }
+          }
+
+          {{ category }}
+        </button>
+      }
+
+    </div>
+  </section>
+
+  <!-- LISTE DES PLATS -->
+  <section class="menu-section">
+
+    <div class="menu-header">
+      <div>
+        <h2>
+          {{ selectedCategory === 'Tous' ? 'Tous les plats' : selectedCategory }}
+        </h2>
+        <p>Consultez les plats et leurs prix.</p>
+      </div>
+
+      <input
+        type="text"
+        placeholder="Rechercher un plat..."
+        [(ngModel)]="searchTerm">
+    </div>
+
+    <!-- CARTES DES PLATS -->
+    <div class="menu-grid">
+
+      @for (item of filteredItems; track item.id) {
+
+        <article class="menu-card">
+
+          <div class="menu-card-top">
+
+            <span class="product-icon">
+              @switch (item.category) {
+                @case ('Poulet') { 🍗 }
+                @case ('Viande') { 🥩 }
+                @case ('Tacos') { 🌮 }
+                @case ('Sandwichs') { 🥪 }
+                @case ('Pizzas') { 🍕 }
+                @case ('Pâtes') { 🍝 }
+                @case ('Plats') { 🍲 }
+                @case ('Salades') { 🥗 }
+              }
+            </span>
+
+            <span
+              class="availability"
+              [class.unavailable]="!item.available">
+              {{ item.available ? 'Disponible' : 'Indisponible' }}
+            </span>
+
+          </div>
+
+          <div class="menu-card-content">
+            <span class="product-category">{{ item.category }}</span>
+            <h3>{{ item.name }}</h3>
+          </div>
+
+          <div class="menu-card-footer">
+            <strong>{{ item.price.toFixed(3) }} DT</strong>
+            <span class="product-id">#{{ item.id }}</span>
+          </div>
+
+          <!-- ACTIONS -->
+          <div class="menu-card-actions">
+
+            <button
+              type="button"
+              class="edit-btn"
+              (click)="startEdit(item)">
+              ✏️ Modifier
+            </button>
+
+            <button
+              type="button"
+              class="delete-btn"
+              (click)="deleteFoodItem(item.id)">
+              🗑️ Supprimer
+            </button>
+
+          </div>
+
+        </article>
+
+      } @empty {
+
+        <div class="empty-menu">
+          <span>🔎</span>
+          <h3>Aucun plat trouvé</h3>
+          <p>Essayez une autre recherche ou catégorie.</p>
+        </div>
+
+      }
+
+    </div>
+
+  </section>
+
+</div>
+

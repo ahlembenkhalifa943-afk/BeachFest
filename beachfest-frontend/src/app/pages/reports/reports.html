@@ -1,0 +1,195 @@
+
+<div class="reports-page">
+
+  <div class="page-header">
+    <div>
+      <h1>Rapports & Statistiques</h1>
+      <p>Suivez les performances financières de votre BeachFest</p>
+    </div>
+
+    <div class="report-date">
+      <span>📅</span>
+      <span>Saison 2026</span>
+    </div>
+  </div>
+
+  <!-- STATISTICS -->
+  <div class="stats-grid">
+
+    <div class="stat-card revenue-card">
+      <div class="stat-top">
+        <span>Revenus totaux</span>
+        <span class="stat-icon">💰</span>
+      </div>
+      <h2>{{ totalRevenue.toLocaleString('fr-FR') }} DT</h2>
+      <p>Revenus générés</p>
+    </div>
+
+    <div class="stat-card expenses-card">
+      <div class="stat-top">
+        <span>Dépenses totales</span>
+        <span class="stat-icon">💸</span>
+      </div>
+      <h2>{{ totalExpenses.toLocaleString('fr-FR') }} DT</h2>
+      <p>Coûts et charges</p>
+    </div>
+
+    <div class="stat-card profit-card">
+      <div class="stat-top">
+        <span>Bénéfice net</span>
+        <span class="stat-icon">📈</span>
+      </div>
+      <h2>{{ totalProfit.toLocaleString('fr-FR') }} DT</h2>
+      <p>{{ profitPercentage.toFixed(1) }}% de marge bénéficiaire</p>
+    </div>
+
+    <div class="stat-card participants-card">
+      <div class="stat-top">
+        <span>Participants</span>
+        <span class="stat-icon">👥</span>
+      </div>
+      <h2>{{ totalParticipants }}</h2>
+      <p>Participants enregistrés</p>
+    </div>
+
+  </div>
+
+  <!-- FINANCIAL OVERVIEW -->
+  <div class="section-card">
+    <div class="section-header">
+      <div>
+        <h2>Résumé financier</h2>
+        <p>Répartition des revenus et des dépenses</p>
+      </div>
+      <span class="section-icon">📊</span>
+    </div>
+
+    <div class="financial-item">
+      <div class="financial-label">
+        <span>Revenus</span>
+        <strong>{{ totalRevenue.toLocaleString('fr-FR') }} DT</strong>
+      </div>
+      <div class="progress-track">
+        <div class="progress-bar revenue-progress"
+             [style.width.%]="revenuePercentage"></div>
+      </div>
+    </div>
+
+    <div class="financial-item">
+      <div class="financial-label">
+        <span>Dépenses</span>
+        <strong>{{ totalExpenses.toLocaleString('fr-FR') }} DT</strong>
+      </div>
+      <div class="progress-track">
+        <div class="progress-bar expenses-progress"
+             [style.width.%]="expensesPercentage"></div>
+      </div>
+    </div>
+
+    <div class="financial-result">
+      <div>
+        <span>Bénéfice net</span>
+        <h3>{{ totalProfit.toLocaleString('fr-FR') }} DT</h3>
+      </div>
+      <div class="profit-badge">
+        {{ profitPercentage.toFixed(1) }}%
+      </div>
+    </div>
+  </div>
+
+  <!-- EVENT INFORMATION -->
+  <div class="section-card">
+    <div class="section-header">
+      <div>
+        <h2>Activité du festival</h2>
+        <p>Indicateurs généraux de l'événement</p>
+      </div>
+    </div>
+
+    <div class="event-stats">
+
+      <div class="event-stat">
+        <span class="event-icon">🎉</span>
+        <div>
+          <h3>{{ totalEvents }}</h3>
+          <p>Événements organisés</p>
+        </div>
+      </div>
+
+      <div class="event-stat">
+        <span class="event-icon">👨‍💼</span>
+        <div>
+          <h3>{{ totalEmployees }}</h3>
+          <p>Membres du Staff</p>
+        </div>
+      </div>
+
+      <div class="event-stat">
+        <span class="event-icon">🎟️</span>
+        <div>
+          <h3>{{ totalParticipants }}</h3>
+          <p>Participants inscrits</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TRANSACTIONS -->
+  <div class="section-card transactions-card">
+
+    <div class="section-header">
+      <div>
+        <h2>Historique financier</h2>
+        <p>Liste des revenus et des dépenses</p>
+      </div>
+      <span class="transaction-count">
+        {{ activities.length }} opérations
+      </span>
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Nom de l'opération</th>
+            <th>Catégorie</th>
+            <th>Date</th>
+            <th>Montant</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (activity of activities; track activity.name) {
+            <tr>
+              <td class="activity-name">
+                {{ activity.name }}
+              </td>
+
+              <td>
+                <span
+                  class="category-badge"
+                  [class.income-badge]="activity.category === 'Revenus'"
+                  [class.expense-badge]="activity.category === 'Dépenses'">
+                  {{ activity.category }}
+                </span>
+              </td>
+
+              <td>{{ activity.date }}</td>
+
+              <td
+                class="amount"
+                [class.income-amount]="activity.category === 'Revenus'"
+                [class.expense-amount]="activity.category === 'Dépenses'">
+                {{ activity.category === 'Revenus' ? '+' : '-' }}
+                {{ activity.amount.toLocaleString('fr-FR') }} DT
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+</div>

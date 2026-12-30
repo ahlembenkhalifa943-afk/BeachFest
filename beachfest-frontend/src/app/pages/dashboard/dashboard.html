@@ -1,0 +1,94 @@
+
+<div class="dashboard">
+
+  <header class="page-header">
+    <div>
+      <h1>Dashboard</h1>
+      <p>Bienvenue dans votre espace BeachFest Manager.</p>
+    </div>
+
+    <div class="event-status">
+      <span class="status-dot"></span>
+      Event en préparation
+    </div>
+  </header>
+
+  <section class="welcome-banner">
+    <div>
+      <h2>Welcome to BeachFest 2026 ☀️</h2>
+      <p>Gérez votre événement, vos stocks et vos activités en un seul endroit.</p>
+    </div>
+    <span class="sun-icon">🏖️</span>
+  </section>
+
+  <section class="stats-grid">
+    @for (stat of stats; track stat.title) {
+      <article class="stat-card">
+        <div class="stat-icon" [class]="stat.color">
+          {{ stat.icon }}
+        </div>
+
+        <div>
+          <p>{{ stat.title }}</p>
+          <h2>{{ stat.value }}</h2>
+        </div>
+      </article>
+    }
+  </section>
+
+  <section class="dashboard-bottom">
+    <div class="content-card">
+      <h3>Activités principales</h3>
+      <p>Vue générale des services de votre Beach Event.</p>
+
+      <div class="activity-item">
+        <span>🏐</span>
+        <div>
+          <strong>Beach Volleyball</strong>
+          <small>Activité sportive</small>
+        </div>
+      </div>
+
+      <div class="activity-item">
+        <span>🍹</span>
+        <div>
+          <strong>Bar & Restaurant</strong>
+          <small>Service de restauration</small>
+        </div>
+      </div>
+
+      <div class="activity-item">
+        <span>🎬</span>
+        <div>
+          <strong>Movie Night</strong>
+          <small>Projection en soirée</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-card">
+      <h3>Alertes de stock</h3>
+      <p>Produits nécessitant une attention.</p>
+
+      <div class="alert-item">
+        <span>⚠️</span>
+        <div>
+          <strong>Eau minérale</strong>
+          <small>Stock faible</small>
+        </div>
+        <span class="alert-label">Faible</span>
+      </div>
+
+      <div class="alert-item">
+        <span>⚠️</span>
+        <div>
+          <strong>Coca-Cola</strong>
+          <small>Stock faible</small>
+        </div>
+        <span class="alert-label">Faible</span>
+      </div>
+    </div>
+  </section>
+
+</div>
+

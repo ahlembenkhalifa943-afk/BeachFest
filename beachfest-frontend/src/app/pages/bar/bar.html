@@ -1,0 +1,293 @@
+
+<div class="bar-page">
+
+  <!-- HEADER -->
+  <header class="page-header">
+    <div>
+      <h1>🍹 Gestion du Bar</h1>
+      <p>Gérez les jus, boissons, cocktails et snacks</p>
+    </div>
+
+    <button class="add-btn" type="button" (click)="openAddForm()">
+      + Ajouter un produit
+    </button>
+  </header>
+
+  <!-- FORMULAIRE AJOUT -->
+  @if (showAddForm) {
+    <section class="add-product-form">
+      <h2 class="form-title">Ajouter un produit</h2>
+
+      <form (ngSubmit)="addBarItem()">
+
+        <div class="form-group">
+          <label>Nom du produit</label>
+          <input
+            type="text"
+            name="name"
+            [(ngModel)]="newBarItem.name"
+            placeholder="Ex: Jus de mangue"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label>Catégorie</label>
+          <select
+            name="category"
+            [(ngModel)]="newBarItem.category"
+            required
+          >
+            <option value="">Choisir une catégorie</option>
+            @for (category of categories.slice(1); track category) {
+              <option [value]="category">{{ category }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Prix (DT)</label>
+          <input
+            type="number"
+            name="price"
+            [(ngModel)]="newBarItem.price"
+            min="0.01"
+            step="0.01"
+            required
+          >
+        </div>
+
+        <div class="form-group checkbox-group">
+          <input
+            type="checkbox"
+            id="newAvailable"
+            name="available"
+            [(ngModel)]="newBarItem.available"
+          >
+          <label for="newAvailable">Produit disponible</label>
+        </div>
+
+        <div class="form-actions">
+          <button
+            type="button"
+            class="cancel-btn"
+            (click)="cancelAdd()"
+          >
+            Annuler
+          </button>
+
+          <button type="submit" class="add-btn">
+            Ajouter
+          </button>
+        </div>
+
+      </form>
+    </section>
+  }
+
+  <!-- FORMULAIRE MODIFICATION -->
+  @if (showEditForm) {
+    <section class="add-product-form">
+      <h2 class="form-title">Modifier le produit</h2>
+
+      <form (ngSubmit)="updateBarItem()">
+
+        <div class="form-group">
+          <label>Nom du produit</label>
+          <input
+            type="text"
+            name="editName"
+            [(ngModel)]="editBarItem.name"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label>Catégorie</label>
+          <select
+            name="editCategory"
+            [(ngModel)]="editBarItem.category"
+            required
+          >
+            @for (category of categories.slice(1); track category) {
+              <option [value]="category">{{ category }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Prix (DT)</label>
+          <input
+            type="number"
+            name="editPrice"
+            [(ngModel)]="editBarItem.price"
+            min="0.01"
+            step="0.01"
+            required
+          >
+        </div>
+
+        <div class="form-group checkbox-group">
+          <input
+            type="checkbox"
+            id="editAvailable"
+            name="editAvailable"
+            [(ngModel)]="editBarItem.available"
+          >
+          <label for="editAvailable">Produit disponible</label>
+        </div>
+
+        <div class="form-actions">
+          <button
+            type="button"
+            class="cancel-btn"
+            (click)="cancelEdit()"
+          >
+            Annuler
+          </button>
+
+          <button type="submit" class="add-btn">
+            Enregistrer les modifications
+          </button>
+        </div>
+
+      </form>
+    </section>
+  }
+
+  <!-- STATISTIQUES -->
+  <section class="bar-summary">
+
+    <div class="summary-card">
+      <div class="summary-icon">🍹</div>
+      <div>
+        <h3>Total produits</h3>
+        <p>{{ totalMenuItems }}</p>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon green">✓</div>
+      <div>
+        <h3>Disponibles</h3>
+        <p>{{ availableItems }}</p>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon red">!</div>
+      <div>
+        <h3>Indisponibles</h3>
+        <p>{{ unavailableItems }}</p>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- CATEGORIES -->
+  <section class="categories-section">
+    <h2>Catégories</h2>
+
+    <div class="category-buttons">
+      @for (category of categories; track category) {
+        <button
+          type="button"
+          class="category-btn"
+          [class.active]="selectedCategory === category"
+          (click)="selectCategory(category)"
+        >
+          {{ category }}
+        </button>
+      }
+    </div>
+  </section>
+
+  <!-- MENU -->
+  <section class="menu-section">
+
+    <div class="menu-header">
+      <h2>Menu du Bar</h2>
+
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Rechercher un produit..."
+        [(ngModel)]="searchTerm"
+      >
+    </div>
+
+    <div class="menu-grid">
+
+      @for (item of filteredItems; track item.id) {
+
+        <article class="menu-card">
+
+          <div class="menu-card-top">
+
+            <div class="product-icon">
+              @if (item.category === 'Jus') {
+                🧃
+              } @else if (item.category === 'Boissons') {
+                🥤
+              } @else if (item.category === 'Cocktails') {
+                🍹
+              } @else {
+                🍟
+              }
+            </div>
+
+            <span
+              class="availability"
+              [class.unavailable]="!item.available"
+            >
+              {{ item.available ? 'Disponible' : 'Indisponible' }}
+            </span>
+
+          </div>
+
+          <h3>{{ item.name }}</h3>
+
+          <p class="product-category">
+            {{ item.category }}
+          </p>
+
+          <div class="menu-card-footer">
+            <strong>{{ item.price | number:'1.2-2' }} DT</strong>
+            <span>#{{ item.id }}</span>
+          </div>
+
+          <!-- ACTIONS -->
+          <div class="menu-card-actions">
+
+            <button
+              type="button"
+              class="edit-btn"
+              (click)="startEdit(item)"
+            >
+              ✏️ Modifier
+            </button>
+
+            <button
+              type="button"
+              class="delete-btn"
+              (click)="deleteBarItem(item.id)"
+            >
+              🗑️ Supprimer
+            </button>
+
+          </div>
+
+        </article>
+
+      } @empty {
+        <p class="empty-message">
+          Aucun produit trouvé.
+        </p>
+      }
+
+    </div>
+  </section>
+
+</div>
+
+

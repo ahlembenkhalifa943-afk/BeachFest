@@ -1,0 +1,203 @@
+
+<div class="registration-page">
+
+  <header class="hero">
+    <div class="hero-overlay">
+      <span class="edition">SUMMER EDITION 2026</span>
+      <h1>BeachFest <span>2026</span></h1>
+      <p>Vivez l'été, la musique et des moments inoubliables !</p>
+      <div class="hero-details">
+        <span>☀ Festival d'été</span>
+        <span>🎵 Musique & divertissement</span>
+        <span>🌴 Beach experience</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="registration-container">
+
+    <div class="section-heading">
+      <span class="small-title">REJOIGNEZ-NOUS</span>
+      <h2>Inscription au festival</h2>
+      <p>Remplissez vos informations et choisissez les activités auxquelles vous souhaitez participer.</p>
+    </div>
+
+    <form class="registration-form" (ngSubmit)="submitRegistration()" #registrationForm="ngForm">
+
+      <section class="form-section">
+        <div class="section-title">
+          <span class="number">01</span>
+          <div>
+            <h3>Informations personnelles</h3>
+            <p>Parlez-nous un peu de vous</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label for="fullName">Nom et prénom *</label>
+            <input id="fullName" type="text"
+              placeholder="Votre nom complet"
+              name="fullName" required
+              [(ngModel)]="registration.fullName">
+          </div>
+
+          <div class="form-group">
+            <label for="email">Adresse e-mail *</label>
+            <input id="email" type="email"
+              placeholder="exemple@email.com"
+              name="email" required
+              [(ngModel)]="registration.email">
+          </div>
+
+          <div class="form-group">
+            <label for="phone">Téléphone *</label>
+            <input id="phone" type="tel"
+              placeholder="+216 XX XXX XXX"
+              name="phone" required
+              [(ngModel)]="registration.phone">
+          </div>
+
+          <div class="form-group">
+            <label for="participants">Nombre de personnes *</label>
+            <input id="participants" type="number"
+              name="participants" min="1" step="1" required
+              [(ngModel)]="registration.numberOfPeople">
+            <small>Vous pouvez vous inscrire seul ou avec vos accompagnateurs.</small>
+          </div>
+
+        </div>
+      </section>
+
+      <section class="form-section">
+
+        <div class="section-title">
+          <span class="number">02</span>
+          <div>
+            <h3>Choisissez vos activités</h3>
+            <p>Vous pouvez sélectionner plusieurs activités</p>
+          </div>
+        </div>
+
+        <div class="activities-grid">
+
+          <label class="activity-card">
+            <input type="checkbox"
+              [checked]="isSelected('concert')"
+              (change)="toggleSelection('concert', $event)">
+            <span class="activity-icon">🎵</span>
+            <span class="activity-info">
+              <strong>Concert</strong>
+              <small>Musique et ambiance live</small>
+            </span>
+            <span class="check-mark">✓</span>
+          </label>
+
+          <label class="activity-card">
+            <input type="checkbox"
+              [checked]="isSelected('movie-night')"
+              (change)="toggleSelection('movie-night', $event)">
+            <span class="activity-icon">🎬</span>
+            <span class="activity-info">
+              <strong>Movie Night</strong>
+              <small>Une soirée cinéma en plein air</small>
+            </span>
+            <span class="check-mark">✓</span>
+          </label>
+
+          <label class="activity-card">
+            <input type="checkbox"
+              [checked]="isSelected('restaurant')"
+              (change)="toggleSelection('restaurant', $event)">
+            <span class="activity-icon">🍽️</span>
+            <span class="activity-info">
+              <strong>Restaurant</strong>
+              <small>Découvrez notre espace restaurant</small>
+            </span>
+            <span class="check-mark">✓</span>
+          </label>
+
+          <label class="activity-card">
+            <input type="checkbox"
+              [checked]="isSelected('bar')"
+              (change)="toggleSelection('bar', $event)">
+            <span class="activity-icon">🥤</span>
+            <span class="activity-info">
+              <strong>Bar</strong>
+              <small>Profitez de notre espace bar</small>
+            </span>
+            <span class="check-mark">✓</span>
+          </label>
+
+          <label class="activity-card" *ngFor="let activity of activities">
+            <input type="checkbox"
+              [checked]="isSelected('activity-' + activity.id)"
+              (change)="toggleSelection('activity-' + activity.id, $event)">
+            <span class="activity-icon">🏖️</span>
+            <span class="activity-info">
+              <strong>{{ activity.name }}</strong>
+              <small>{{ activity.category }} · {{ activity.price }} DT</small>
+            </span>
+            <span class="check-mark">✓</span>
+          </label>
+
+        </div>
+
+        <div class="form-section" *ngIf="isSelected('movie-night')">
+
+          <div class="section-title">
+            <span class="number">03</span>
+            <div>
+              <h3>Choisissez votre film</h3>
+              <p>Cette sélection est facultative</p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="movie">Film préféré</label>
+            <select id="movie" name="movie"
+              [(ngModel)]="registration.movieId">
+              <option [ngValue]="null">Je choisirai sur place</option>
+              <option *ngFor="let movie of movies" [ngValue]="movie.id">
+                {{ movie.title }}
+              </option>
+            </select>
+          </div>
+
+        </div>
+
+      </section>
+
+      <div class="privacy-note">
+        <span>🔒</span>
+        <p>Vos informations seront utilisées uniquement pour gérer votre inscription au BeachFest.</p>
+      </div>
+
+      <div *ngIf="successMessage" class="form-message success-message" role="status">
+        {{ successMessage }}
+      </div>
+
+      <div *ngIf="errorMessage" class="form-message error-message" role="alert">
+        {{ errorMessage }}
+      </div>
+
+      <button type="submit" class="submit-btn"
+        [disabled]="isSubmitting || !registrationForm.valid">
+
+        {{ isSubmitting ? 'Inscription en cours...' : 'Confirmer mon inscription' }}
+        <span>→</span>
+
+      </button>
+
+      <p class="required-note">* Champs obligatoires</p>
+
+    </form>
+  </main>
+
+  <footer class="page-footer">
+    <h3>BeachFest 2026</h3>
+    <p>Summer Edition · Enjoy every moment ☀</p>
+  </footer>
+
+</div>
